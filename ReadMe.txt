@@ -2,11 +2,11 @@ ReadMe.txt
 
 Installation, should work on macOS / Unix / Linux systems
 
-Expand  BBBrem.tgz  ( BBBrem_dir.tgz )
-and keep source, for example as ~/BBBrem_dir
-
 For gmake, make, choose a working directory for temporary output
-like WORKDIR=/tmp/$LOGNAME
+like   WORKDIR=/tmp/$LOGNAME
+
+Checkout  from GitLab :
+cd $WORKDIR ; git clone ssh://git@gitlab.cern.ch:7999/hbu/bbbrem.git BBBrem_dir
 
 
 Example 1. Call BBBrem from another program
