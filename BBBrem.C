@@ -93,7 +93,7 @@ UnWeighted(UnWeighted), WriteInvariants(WriteInvariants), Unweighted_up_to(Unwei
   
   // approximate total cross section
   a1 = log((1+z0)/z0);
-  double a2 = (log(1+z0))/z0;
+  double a2 = log1p(z0)/z0;
   ac = a1/(a1+a2);
   sigapp = 8*pow(alpha,3)/me2*(-log(me2s))*(a1+a2)*tomb;
   std::cout << "approximate cross section " << sigapp << " millibarn" << '\n';
@@ -176,7 +176,7 @@ void BBBrem::generate()
   double rlam = sqrt((sy-t)*(sy-t)-4*me2*t);
   double eps = 4*me2*ww2/(rlam*(rlam+ww2+me2-t));
   double rl = log((2+eps)/eps);
-  double vgam = eps*(exp(RanD(mt)*rl)-1);
+  double vgam = eps*expm1(RanD(mt)*rl);
   double cgam = 1-vgam;
   double sgam = sqrt(vgam*(2-vgam));
   
