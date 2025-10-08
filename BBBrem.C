@@ -169,7 +169,7 @@ void BBBrem::generate()
   {
     b = exp(RanD(mt)*log(1+2*sy/temp_1));
     t = -b*z*z*me2/((b-1)*(b*z+b-1));
-    if (verbose>2 || t<tmin || isnan(t) ) std::cout << " t = " << t << " tmin=" << tmin << " b=" << b << " z=" << z << " y=" << y << " sy=" << sy << " temp_1=" << temp_1 << '\n';
+    if (verbose>2 || t<tmin || std::isnan(t) ) std::cout << " t = " << t << " tmin=" << tmin << " b=" << b << " z=" << z << " y=" << y << " sy=" << sy << " temp_1=" << temp_1 << '\n';
   } while (t <= tmin);
   
   // generate cgam
@@ -346,7 +346,7 @@ void BBBrem::generate()
       // the approximate matrix element without c1,2, multiplied by t**2
       double map = 4*s*s*rind1*rind2*(-t)*c1*c2;
       
-      if (verbose>2 || mex<0 || isnan(mex) )
+      if (verbose>2 || mex<0 || std::isnan(mex) )
       {
         std::cout
         << " temp20=" << temp20
@@ -378,16 +378,18 @@ void BBBrem::generate()
   }
   
   // bookkeeping on the weight
-  if (weight  < 0 || isnan(weight) ) { ++wneg; if(verbose) std::cout << "warning event " << w0 << " weight=" << weight << " sum weights so far w1=" << w1 << '\n'; return; } // just count negative weights, do not use for statistics
+  if (weight  < 0 || std::isnan(weight) ) { ++wneg; if(verbose) std::cout << "warning event " << w0 << " weight=" << weight << " sum weights so far w1=" << w1 << '\n'; return; } // just count negative weights, do not use for statistics
   if (weight > wmax) wmax = weight;
   if (weight == 0) ++wnil;
   ++w0;
+
+  //weight = weight * t*t / (t - cutoff*cutoff) / (t - cutoff*cutoff); // soft cutoff
   w1+=weight;
   w2+=weight*weight;
   sqrtmt=sqrt(-t);
   above_cutoff=sqrtmt>cutoff;
-  if (above_cutoff) sumwcut+=weight;
-  
+  if (above_cutoff) sumwcut+=weight; // hard cutoff
+  //sumwcut += weight; //* t*t / (t - cutoff*cutoff) / (t - cutoff*cutoff); // soft cutoff
   if (!UnWeighted)
   {
     if (write_evts_fl) write_evts();
@@ -444,7 +446,7 @@ void BBBrem::setup_write_evts(int prec)
   // set up optional output files
   fname    ="bbrems_ntuple.tfs";
   fname_bin="bbrems.MyBinNtuple";
-  std::vector<std::string> varnames ={"q2_1","q2_2","q2_3","q2_4","p2_1","p2_2","p2_3","p2_4","qk_1","qk_2","qk_3","qk_4","weight","sqrtmt"};
+  std::vector<std::string> varnames ={"p1_4", "q1_4", "q2_1","q2_2","q2_3","q2_4","p2_1","p2_2","p2_3","p2_4","qk_1","qk_2","qk_3","qk_4","weight","sqrtmt"};
   std::vector<std::string> varnames2={"t","d1","d2","s1"};
   std::string header; // save parameters in header
   header+="@ eb %le  "+my_to_string(eb)+'\n';
@@ -483,6 +485,7 @@ void BBBrem::write_evts() // text output
   {
     int wid=(int) my_out.precision()+9;
     // write energy [0] component last, to be more similar to the fortran output
+    my_out << std::setw(wid) << p1[0]; my_out << std::setw(wid) << q1[0]; // pkicsiny: incoming electron and positron energies
     for(unsigned int i=1; i<4; ++i) my_out << std::setw(wid) << q2[i]; my_out << std::setw(wid) << q2[0]; // outgoing positron
     for(unsigned int i=1; i<4; ++i) my_out << std::setw(wid) << p2[i]; my_out << std::setw(wid) << p2[0]; // outgoing electron
     for(unsigned int i=1; i<4; ++i) my_out << std::setw(wid) << qk[i]; my_out << std::setw(wid) << qk[0]; // Photon

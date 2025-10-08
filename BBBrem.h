@@ -25,7 +25,7 @@ public:
   void Verbose(const unsigned int verbose) { this->verbose=verbose; } // set
 
 protected:
-  void setup_write_evts(int prec=6); // prec is number of digits for text output
+  void setup_write_evts(int prec=32); // prec is number of digits for text output
   void        write_evts();  // text -- useful to see results for few events but slower than generation
   void write_evts_binary();  // binary output with minimal text header
 
